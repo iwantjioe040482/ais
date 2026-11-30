@@ -123,7 +123,7 @@ async function getMonthlyIncTrend(token) {
             INNER JOIN mst_coa c
                 ON c.coa_id = l.coa_id
             INNER JOIN ledger_user lu on lu.id_ledger=l.gl_id 
-            INNER JOIN mst_user mu on mu.user_id=u.id_user 
+            INNER JOIN mst_user mu on mu.user_id=lu.id_user 
 
             WHERE l.gl_date >= :fromDate
               AND l.gl_date < :toDate and c.coa_code like '200%'
@@ -250,7 +250,7 @@ async function getMonthlyTrend(token) {
             INNER JOIN mst_coa c
                 ON c.coa_id = l.coa_id
             INNER JOIN ledger_user lu on lu.id_ledger=l.gl_id 
-            INNER JOIN mst_user mu on mu.user_id=u.id_user 
+            INNER JOIN mst_user mu on mu.user_id=lu.id_user 
             WHERE l.gl_date >= :fromDate
               AND l.gl_date < :toDate and c.coa_code like '500%'
               AND mu.token=:token
