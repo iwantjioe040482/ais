@@ -47,7 +47,7 @@ const auth = (req, res, next) => {
     });
 };
 
-async function getMonthlyIncTrend() {
+async function getMonthlyIncTrend(token) {
     try {
 
 
@@ -122,10 +122,12 @@ async function getMonthlyIncTrend() {
 
             INNER JOIN mst_coa c
                 ON c.coa_id = l.coa_id
+            INNER JOIN ledger_user lu on lu.id_ledger=l.gl_id 
+            INNER JOIN mst_user mu on mu.user_id=u.id_user 
 
             WHERE l.gl_date >= :fromDate
               AND l.gl_date < :toDate and c.coa_code like '200%'
-
+              AND mu.token=:token
             GROUP BY
                 c.coa_id,
                 c.coa_code,
@@ -171,7 +173,7 @@ async function getMonthlyIncTrend() {
     }
 }
 
-async function getMonthlyTrend() {
+async function getMonthlyTrend(token) {
     try {
 
 
@@ -246,10 +248,11 @@ async function getMonthlyTrend() {
 
             INNER JOIN mst_coa c
                 ON c.coa_id = l.coa_id
-
+            INNER JOIN ledger_user lu on lu.id_ledger=l.gl_id 
+            INNER JOIN mst_user mu on mu.user_id=u.id_user 
             WHERE l.gl_date >= :fromDate
               AND l.gl_date < :toDate and c.coa_code like '500%'
-
+              AND mu.token=:token
             GROUP BY
                 c.coa_id,
                 c.coa_code,
@@ -1669,9 +1672,11 @@ app.get('/coaall',auth, async (req, res) => {
 });
 
 app.get('/monthly-inc-trend', async (req, res) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // ambil token dari header
     try {
 
-        const result = await getMonthlyIncTrend();
+        const result = await getMonthlyIncTrend(token);
 
         return res.status(200).json({
             success: true,
@@ -1689,9 +1694,12 @@ app.get('/monthly-inc-trend', async (req, res) => {
 });
 
 app.get('/monthly-trend', async (req, res) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // ambil token dari header
+
     try {
 
-        const result = await getMonthlyTrend();
+        const result = await getMonthlyTrend(token);
 
         return res.status(200).json({
             success: true,
