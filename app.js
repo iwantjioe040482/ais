@@ -1674,6 +1674,8 @@ app.get('/coaall',auth, async (req, res) => {
 app.get('/monthly-inc-trend', async (req, res) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1]; // ambil token dari header
+
+    console.log('Token:', token);
     try {
 
         const result = await getMonthlyIncTrend(token);
@@ -1696,6 +1698,7 @@ app.get('/monthly-inc-trend', async (req, res) => {
 app.get('/monthly-trend', async (req, res) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1]; // ambil token dari header
+    console.log('Token:', token);
 
     try {
 
