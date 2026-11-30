@@ -139,7 +139,8 @@ async function getMonthlyIncTrend(token) {
         const rows = await sequelize.query(sql, {
             replacements: {
                 fromDate,
-                toDate
+                toDate,
+                token
             },
             type: QueryTypes.SELECT
         });
@@ -264,7 +265,8 @@ async function getMonthlyTrend(token) {
         const rows = await sequelize.query(sql, {
             replacements: {
                 fromDate,
-                toDate
+                toDate,
+                token
             },
             type: QueryTypes.SELECT
         });
