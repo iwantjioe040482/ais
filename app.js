@@ -1732,9 +1732,12 @@ app.get('/monthly-trend', async (req, res) => {
 });
 
 app.get('/yearly-inc-trend', async (req, res) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader;
+
     try {
 
-        const result = await getYearlyIncTrend();
+        const result = await getYearlyIncTrend(token);
 
         return res.status(200).json({
             success: true,
@@ -1752,9 +1755,12 @@ app.get('/yearly-inc-trend', async (req, res) => {
 });
 
 app.get('/yearly-trend', async (req, res) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader;
+
     try {
 
-        const result = await getYearlyTrend();
+        const result = await getYearlyTrend(token);
 
         return res.status(200).json({
             success: true,
