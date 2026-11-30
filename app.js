@@ -300,7 +300,7 @@ async function getMonthlyTrend(token) {
     }
 }
 
-async function getYearlyIncTrend() {
+async function getYearlyIncTrend(token) {
    try {
         const currentDate = new Date();
 
@@ -345,11 +345,13 @@ async function getYearlyIncTrend() {
 
             INNER JOIN mst_coa c
                 ON c.coa_id = l.coa_id
+            INNER JOIN ledger_user lu on lu.id_ledger=l.gl_id 
+            INNER JOIN mst_user mu on mu.user_id=lu.id_user 
 
             WHERE l.gl_date >= :fromDate
               AND l.gl_date < :toDate
               AND c.coa_code LIKE '200%'
-
+              AND mu.token= :token
             GROUP BY
                 c.coa_id,
                 c.coa_code,
@@ -361,7 +363,8 @@ async function getYearlyIncTrend() {
         const rows = await sequelize.query(sql, {
             replacements: {
                 fromDate,
-                toDate
+                toDate,
+                token
             },
             type: QueryTypes.SELECT
         });
@@ -395,7 +398,7 @@ async function getYearlyIncTrend() {
   }
 
 
-async function getYearlyTrend() {
+async function getYearlyTrend(token) {
    try {
         const currentDate = new Date();
 
@@ -440,11 +443,14 @@ async function getYearlyTrend() {
 
             INNER JOIN mst_coa c
                 ON c.coa_id = l.coa_id
+            INNER JOIN ledger_user lu on lu.id_ledger=l.gl_id 
+            INNER JOIN mst_user mu on mu.user_id=lu.id_user 
+
 
             WHERE l.gl_date >= :fromDate
               AND l.gl_date < :toDate
               AND c.coa_code LIKE '500%'
-
+              AND mu.token = :token
             GROUP BY
                 c.coa_id,
                 c.coa_code,
@@ -456,7 +462,8 @@ async function getYearlyTrend() {
         const rows = await sequelize.query(sql, {
             replacements: {
                 fromDate,
-                toDate
+                toDate,
+                token
             },
             type: QueryTypes.SELECT
         });
