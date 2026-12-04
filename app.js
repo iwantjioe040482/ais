@@ -272,26 +272,54 @@ async function getMonthlyTrend(token) {
         });
 
         // Convert ke format JSON
+        let grandTotal = 0;
+
+        // Inisialisasi total seluruh COA per bulan
+        const totalAllCoa = {};
+
+        months.forEach(m => {
+            totalAllCoa[m.month] = 0;
+        });
+
+        // Convert ke format JSON
         const data = rows.map(row => {
 
             const monthlyAmounts = {};
 
+            let total = 0;
+
             months.forEach(m => {
-                monthlyAmounts[m.month] =
-                    Number(row[m.month] || 0);
+
+                // monthlyAmounts[m.month] =
+                //     Number(row[m.month] || 0);
+                const amount = Number(row[m.month] || 0);
+
+                monthlyAmounts[m.month] = amount;
+
+                // Total per COA
+                total += amount;
+
+                // Total seluruh COA per bulan
+                totalAllCoa[m.month] += amount;
+
             });
+
+            grandTotal += total;
 
             return {
                 coaCode: row.coaCode,
                 coaName: row.coaName,
-                monthlyAmounts
+                monthlyAmounts,
+                total
             };
         });
 
         return {
             months,
-            data
-        };
+            data,
+            totalAllCoa,
+            grandTotal
+        };  
 
     } catch (error) {
         console.error('Monthly Trend Error:', error);
