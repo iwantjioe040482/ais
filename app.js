@@ -146,7 +146,7 @@ async function getMonthlyIncTrend(token) {
         });
 
 
-                // Convert ke format JSON
+        // Convert ke format JSON
         let grandTotal = 0;
 
         // Inisialisasi total seluruh COA per bulan
@@ -429,25 +429,59 @@ async function getYearlyIncTrend(token) {
         });
 
         // Convert ke format JSON
+        let grandTotal = 0;
+
+        // Inisialisasi total seluruh COA per bulan
+        const totalAllCoa = {};
+
+        years.forEach(y  => {
+            totalAllCoa[y.year] = 0;
+        });
+
+
+        // Convert ke format JSON
         const data = rows.map(row => {
 
             const yearlyAmounts = {};
 
+            let total = 0;
+
             years.forEach(y => {
-                yearlyAmounts[y.year] =
-                    Number(row[y.year] || 0);
+
+                // monthlyAmounts[m.month] =
+                //     Number(row[m.month] || 0);
+                const amount = Number(row[y.year] || 0);
+
+                yearlyAmounts[y.year] = amount;
+
+                // Total per COA
+                total += amount;
+
+                // Total seluruh COA per bulan
+                totalAllCoa[y.year] += amount;
+
             });
+
+            grandTotal += total;
+
+            // years.forEach(y => {
+            //     yearlyAmounts[y.year] =
+            //         Number(row[y.year] || 0);
+            // });
 
             return {
                 coaCode: row.coaCode,
                 coaName: row.coaName,
-                yearlyAmounts
+                yearlyAmounts,
+                total
             };
         });
 
         return {
             years,
-            data
+            data,
+            totalAllCoa,
+            grandTotal
         };
 
     } catch (error) {
@@ -527,27 +561,62 @@ async function getYearlyTrend(token) {
             type: QueryTypes.SELECT
         });
 
+
+        // Convert ke format JSON
+        let grandTotal = 0;
+
+        // Inisialisasi total seluruh COA per bulan
+        const totalAllCoa = {};
+
+        years.forEach(y  => {
+            totalAllCoa[y.year] = 0;
+        });
+
         
         // Convert ke format JSON
         const data = rows.map(row => {
 
             const yearlyAmounts = {};
 
+
+            let total = 0;
+
             years.forEach(y => {
-                yearlyAmounts[y.year] =
-                    Number(row[y.year] || 0);
+
+                // monthlyAmounts[m.month] =
+                //     Number(row[m.month] || 0);
+                const amount = Number(row[y.year] || 0);
+
+                yearlyAmounts[y.year] = amount;
+
+                // Total per COA
+                total += amount;
+
+                // Total seluruh COA per bulan
+                totalAllCoa[y.year] += amount;
+
             });
+
+            grandTotal += total;
+
+            // years.forEach(y => {
+            //     yearlyAmounts[y.year] =
+            //         Number(row[y.year] || 0);
+            // });
 
             return {
                 coaCode: row.coaCode,
                 coaName: row.coaName,
-                yearlyAmounts
+                yearlyAmounts,
+                total
             };
         });
 
         return {
             years,
-            data
+            data,
+            totalAllCoa,
+            grandTotal
         };
 
     } catch (error) {
