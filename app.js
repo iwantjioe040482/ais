@@ -817,6 +817,72 @@ app.post('/parthome', async (req, res) => {
   }
 });
 
+// PUT: Update existing vehicle part
+app.put('/parthome/:id', async (req, res) => {
+
+    try {
+        const partId = Number(req.params.id);
+        const { name, sn } = req.body;
+
+        if (!Number.isInteger(partId) || partId <= 0) {
+            return res.status(400).json({
+                error: 'Invalid part ID'
+            });
+        }
+
+        if (!name || !sn) {
+            return res.status(400).json({
+                error: 'Part name and part number are required'
+            });
+        }
+
+        connection = await createConnection();
+
+        const sql = `
+            UPDATE mst_vehicle_part
+            SET
+                part_name = ?,
+                part_number = ?
+            WHERE part_id = ?
+              AND type_id = 2
+        `;
+
+        const [result] = await connection.query(sql, [
+            name.trim(),
+            sn.trim(),
+            partId
+        ]);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: 'Part not found'
+            });
+        }
+        
+        await connection.end();
+
+        res.json({
+            success: true,
+            message: 'Part updated successfully',
+            data: {
+                id: partId,
+                name: name.trim(),
+                sn: sn.trim()
+            }
+        });
+
+    } catch (err) {
+        console.error(err);
+
+        res.status(500).json({
+            error: 'Failed to update part'
+        });
+    } finally {
+        if (connection) await connection.end();
+    }
+});
+
+
 
 app.get('/part', async (req, res) => {
   try {
