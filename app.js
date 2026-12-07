@@ -801,8 +801,28 @@ app.post('/parthome', async (req, res) => {
       ? JSON.parse(req.body)
       : req.body;
 
+    // 1. Cari group_id berdasarkan group_name
+    const [groupRows] = await connection.query(
+        `SELECT group_id
+          FROM mst_group_item
+          WHERE group_name = ?
+          LIMIT 1`,
+        [group_name.trim()]
+    );
+
+    if (groupRows.length === 0) {
+        return res.status(404).json({
+            error: 'Group item not found'
+        });
+    }
+
+    const groupId = groupRows[0].group_id;
+
+    // 2. Update mst_vehicle_part menggunakan group_id
+
     const sql = 'INSERT INTO mst_vehicle_part (part_name, part_number, type_id,group_id) VALUES (?, ?, "2",?)';
-    const values = [part.name, part.sn,part.group_name];
+    const values = [part.name, part.sn,part.groupId];
+
 
     const [result] = await connection.query(sql, values);
 
@@ -830,13 +850,32 @@ app.put('/parthome/:id', async (req, res) => {
             });
         }
 
-        if (!name || !sn) {
+        if (!name || !sn|| !group_name) {
             return res.status(400).json({
-                error: 'Part name and part number are required'
+                error: 'Part name and part number and group name are required'
             });
         }
 
         connection = await createConnection();
+
+        // 1. Cari group_id berdasarkan group_name
+        const [groupRows] = await connection.query(
+            `SELECT group_id
+             FROM mst_group_item
+             WHERE group_name = ?
+             LIMIT 1`,
+            [group_name.trim()]
+        );
+
+        if (groupRows.length === 0) {
+            return res.status(404).json({
+                error: 'Group item not found'
+            });
+        }
+
+        const groupId = groupRows[0].group_id;
+
+        // 2. Update mst_vehicle_part menggunakan group_id
 
         const sql = `
             UPDATE mst_vehicle_part
@@ -851,7 +890,7 @@ app.put('/parthome/:id', async (req, res) => {
         const [result] = await connection.query(sql, [
             name.trim(),
             sn.trim(),
-            group_name.trim(),
+            groupId,
             partId
         ]);
 
