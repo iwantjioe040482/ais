@@ -1015,8 +1015,8 @@ app.post('/part', async (req, res) => {
       ? JSON.parse(req.body)
       : req.body;
 
-    const sql = 'INSERT INTO mst_vehicle_part (part_name, part_number, type_id) VALUES (?, ?, "1")';
-    const values = [part.name, part.sn];
+    const sql = 'INSERT INTO mst_vehicle_part (part_name, part_number, type_id,group_id) VALUES (?, ?, "1",?)';
+    const values = [part.name, part.sn,part.group_name];
 
     const [result] = await connection.query(sql, values);
 
@@ -1036,7 +1036,7 @@ app.put('/part/:id', async (req, res) => {
 
     try {
         const partId = Number(req.params.id);
-        const { name, sn } = req.body;
+        const { name, sn,group_name } = req.body;
 
         if (!Number.isInteger(partId) || partId <= 0) {
             return res.status(400).json({
@@ -1056,7 +1056,8 @@ app.put('/part/:id', async (req, res) => {
             UPDATE mst_vehicle_part
             SET
                 part_name = ?,
-                part_number = ?
+                part_number = ?,
+                group_id=?
             WHERE part_id = ?
               AND type_id = 1
         `;
@@ -1064,6 +1065,7 @@ app.put('/part/:id', async (req, res) => {
         const [result] = await connection.query(sql, [
             name.trim(),
             sn.trim(),
+            group_name.trim(),
             partId
         ]);
 
