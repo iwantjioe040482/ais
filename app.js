@@ -1143,7 +1143,7 @@ app.post('/inventory', async (req, res) => {
     const sql = 'CALL ais.InsertVehiclePart(?,?,?)';
     const values = [part.sn,part.location_id,part.qty];
 
-    const [result] = await connection.query(sql, values);
+    const [results] = await connection.query(sql, values);
 
   
     console.log(JSON.stringify(results));
