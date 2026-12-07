@@ -779,7 +779,7 @@ app.get('/parthome', async (req, res) => {
     const connection = await createConnection();
 
     const [results] = await connection.query(
-      'SELECT part_id AS id, part_name AS name, part_number AS sn FROM mst_vehicle_part WHERE type_id = "2"'
+      'SELECT mvp.part_id AS id, mvp.part_name AS name, mvp.part_number AS sn,coalesce(mgi.group_name,"") as group_name FROM mst_vehicle_part mvp left join mst_group_item mgi on mgi.group_id=mvp.group_id WHERE mvp.type_id = "2"'
     );
 
     console.log(JSON.stringify(results));
@@ -889,7 +889,7 @@ app.get('/part', async (req, res) => {
     const connection = await createConnection();
 
     const [results] = await connection.query(
-      'SELECT part_id AS id, part_name AS name, part_number AS sn FROM mst_vehicle_part WHERE type_id = "1"'
+      'SELECT mvp.part_id AS id, mvp.part_name AS name, mvp.part_number AS sn,coalesce(mgi.group_name,"") as group_name FROM mst_vehicle_part mvp left join mst_group_item mgi on mgi.group_id=mvp.group_id  WHERE mvp.type_id = "1"'
     );
 
     console.log(JSON.stringify(results));
@@ -1153,7 +1153,7 @@ app.post('/inventory', async (req, res) => {
     res.json(results);
   } catch (err) {
     console.error(err.message);
-    res.status(500).json({ error: 'Failed to fetch assets' });
+    res.status(500).json({ error: 'Failed to fetch inventory' });
   }
 });
 
