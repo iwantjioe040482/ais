@@ -901,7 +901,7 @@ app.get('/groupitem', async (req, res) => {
   }
 });
 
-pp.post('/groupitem', async (req, res) => {
+app.post('/groupitem', async (req, res) => {
   try {
     const connection = await createConnection();
 
