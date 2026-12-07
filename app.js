@@ -882,7 +882,109 @@ app.put('/parthome/:id', async (req, res) => {
     }
 });
 
+app.get('/groupitem', async (req, res) => {
+  try {
+    const connection = await createConnection();
 
+    const [results] = await connection.query(
+      'SELECT group_id AS id, group_name AS name FROM  mst_group_item'
+    );
+
+    console.log(JSON.stringify(results));
+
+    await connection.end();
+
+    res.json(results);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: 'Failed to fetch group item' });
+  }
+});
+
+pp.post('/groupitem', async (req, res) => {
+  try {
+    const connection = await createConnection();
+
+    const part = typeof req.body === 'string'
+      ? JSON.parse(req.body)
+      : req.body;
+
+    const sql = 'INSERT INTO mst_group_item (group_name) VALUES (?)';
+    const values = [part.name, part.sn];
+
+    const [result] = await connection.query(sql, values);
+
+    console.log(`Inserted Rows: ${result.affectedRows}`);
+
+    await connection.end();
+
+    res.status(201).json(part);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: 'Failed to insert group item' });
+  }
+});
+
+// PUT: Update existing vehicle part
+app.put('/groupitem/:id', async (req, res) => {
+
+    try {
+        const partId = Number(req.params.id);
+        const { name } = req.body;
+
+        if (!Number.isInteger(partId) || partId <= 0) {
+            return res.status(400).json({
+                error: 'Invalid part ID'
+            });
+        }
+
+        if (!name) {
+            return res.status(400).json({
+                error: 'Group name are required'
+            });
+        }
+
+        connection = await createConnection();
+
+        const sql = `
+            UPDATE mst_group_item 
+            SET
+                group_name = ? 
+            WHERE group_id = ?
+        `;
+
+        const [result] = await connection.query(sql, [
+            name.trim(),
+            partId
+        ]);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: 'Part not found'
+            });
+        }
+        
+        await connection.end();
+
+        res.json({
+            success: true,
+            message: 'group item updated successfully',
+            data: {
+                id: partId,
+                name: name.trim()
+            }
+        });
+
+    } catch (err) {
+        console.error(err);
+
+        res.status(500).json({
+            error: 'Failed to update group item'
+        });
+    } finally {
+        if (connection) await connection.end();
+    }
+});
 
 app.get('/part', async (req, res) => {
   try {
