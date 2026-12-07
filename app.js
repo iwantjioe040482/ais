@@ -1129,6 +1129,34 @@ app.get('/sparepart', async (req, res) => {
   }
 });
 
+app.post('/inventory', async (req, res) => {
+  
+  const { token } = req.body;
+
+  try {
+    const connection = await createConnection();
+
+    const part = typeof req.body === 'string'
+      ? JSON.parse(req.body)
+      : req.body;
+
+    const sql = 'CALL ais.InsertVehiclePart(?,?,?)';
+    const values = [part.sn,part.location_id,part.qty];
+
+    const [result] = await connection.query(sql, values);
+
+  
+    console.log(JSON.stringify(results));
+
+    await connection.end();
+
+    res.json(results);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: 'Failed to fetch assets' });
+  }
+});
+
 app.post('/assets', async (req, res) => {
   
   const { token } = req.body;
