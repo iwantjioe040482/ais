@@ -1124,7 +1124,7 @@ app.post('/location', async (req, res) => {
       : req.body;
 
     const sql = 'INSERT INTO mst_location (location_name) VALUES (?)';
-    const values = [part.locationname];
+    const values = [part.name];
 
     const [result] = await connection.query(sql, values);
 
