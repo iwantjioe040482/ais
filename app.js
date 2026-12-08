@@ -924,6 +924,48 @@ app.put('/parthome/:id', async (req, res) => {
     }
 });
 
+app.get('/pricelist', async (req, res) => {
+  let connection;
+
+  try {
+    connection = await createConnection();
+
+    const sql = `
+      SELECT
+        id,
+        item_id,
+        supplier_id,
+        from_date,
+        to_date,
+        price
+      FROM mst_price
+      WHERE to_date IS NULL
+      ORDER BY item_id, supplier_id
+    `;
+
+    const [rows] = await connection.query(sql);
+
+    res.status(200).json({
+      success: true,
+      total: rows.length,
+      data: rows
+    });
+
+  } catch (err) {
+    console.error(err.message);
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to retrieve pricelist'
+    });
+
+  } finally {
+    if (connection) {
+      await connection.end();
+    }
+  }
+});
+
 app.post('/pricelist', async (req, res) => {
   let connection;
 
