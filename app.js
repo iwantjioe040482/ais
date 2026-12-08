@@ -779,7 +779,7 @@ app.get('/parthome', async (req, res) => {
     const connection = await createConnection();
 
     const [results] = await connection.query(
-      'SELECT mvp.part_id AS id, mvp.part_name AS name, mvp.part_number AS sn,coalesce(mgi.group_name,"") as group_name FROM mst_vehicle_part mvp left join mst_group_item mgi on mgi.group_id=mvp.group_id WHERE mvp.type_id = "2"'
+      'SELECT mvp.part_id AS id, mvp.part_name AS name, mvp.part_number AS sn,coalesce(mgi.group_name,"") as group_name FROM mst_vehicle_part mvp left join mst_group_item mgi on mgi.group_id=mvp.group_id WHERE mvp.type_id = "2" order by mvp.part_name'
     );
 
     console.log(JSON.stringify(results));
@@ -929,7 +929,7 @@ app.get('/groupitem', async (req, res) => {
     const connection = await createConnection();
 
     const [results] = await connection.query(
-      'SELECT group_id AS id, group_name AS name FROM  mst_group_item'
+      'SELECT group_id AS id, group_name AS name FROM  mst_group_item order by group_name'
     );
 
     console.log(JSON.stringify(results));
