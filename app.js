@@ -1028,6 +1028,110 @@ app.put('/groupitem/:id', async (req, res) => {
     }
 });
 
+app.get('/supplier', async (req, res) => {
+  try {
+    const connection = await createConnection();
+
+    const [results] = await connection.query(
+      'SELECT supplier_id AS id, supplier_name AS name FROM  mst_supplier'
+    );
+
+    console.log(JSON.stringify(results));
+
+    await connection.end();
+
+    res.json(results);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: 'Failed to fetch supplier' });
+  }
+});
+
+app.post('/supplier', async (req, res) => {
+  try {
+    const connection = await createConnection();
+
+    const part = typeof req.body === 'string'
+      ? JSON.parse(req.body)
+      : req.body;
+
+    const sql = 'INSERT INTO mst_supplier (supplier_name) VALUES (?)';
+    const values = [part.name, part.sn];
+
+    const [result] = await connection.query(sql, values);
+
+    console.log(`Inserted Rows: ${result.affectedRows}`);
+
+    await connection.end();
+
+    res.status(201).json(part);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: 'Failed to insert supplier' });
+  }
+});
+
+// PUT: Update existing vehicle part
+app.put('/supplier/:id', async (req, res) => {
+
+    try {
+        const partId = Number(req.params.id);
+        const { name } = req.body;
+
+        if (!Number.isInteger(partId) || partId <= 0) {
+            return res.status(400).json({
+                error: 'Invalid supplier ID'
+            });
+        }
+
+        if (!name) {
+            return res.status(400).json({
+                error: 'supplier name are required'
+            });
+        }
+
+        connection = await createConnection();
+
+        const sql = `
+            UPDATE mst_supplier 
+            SET
+                supplier_name = ? 
+            WHERE supplier_id = ?
+        `;
+
+        const [result] = await connection.query(sql, [
+            name.trim(),
+            partId
+        ]);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: 'supplier not found'
+            });
+        }
+        
+        await connection.end();
+
+        res.json({
+            success: true,
+            message: 'supplier updated successfully',
+            data: {
+                id: partId,
+                name: name.trim()
+            }
+        });
+
+    } catch (err) {
+        console.error(err);
+
+        res.status(500).json({
+            error: 'Failed to update supplier'
+        });
+    } finally {
+        if (connection) await connection.end();
+    }
+});
+
 app.get('/part', async (req, res) => {
   try {
     const connection = await createConnection();
