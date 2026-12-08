@@ -924,6 +924,90 @@ app.put('/parthome/:id', async (req, res) => {
     }
 });
 
+app.post('/pricelist', async (req, res) => {
+  let connection;
+
+  try {
+    connection = await createConnection();
+
+    const part = typeof req.body === 'string'
+      ? JSON.parse(req.body)
+      : req.body;
+
+    const { item_id, supplier_id, price } = part;
+
+    if (!item_id || !supplier_id || price == null) {
+      return res.status(400).json({
+        error: 'item_id, supplier_id and price are required'
+      });
+    }
+
+    await connection.beginTransaction();
+
+    // 1. Tutup pricelist sebelumnya yang masih aktif
+    const updateSql = `
+      UPDATE mst_price
+      SET to_date = NOW()
+      WHERE item_id = ?
+        AND supplier_id = ?
+        AND to_date IS NULL
+    `;
+
+    const [updateResult] = await connection.query(
+      updateSql,
+      [item_id, supplier_id]
+    );
+
+    // 2. Insert pricelist baru
+    const insertSql = `
+      INSERT INTO mst_price
+      (
+        item_id,
+        supplier_id,
+        from_date,
+        to_date,
+        price
+      )
+      VALUES (?, ?, NOW(), NULL, ?)
+    `;
+
+    const [insertResult] = await connection.query(
+      insertSql,
+      [item_id, supplier_id, price]
+    );
+
+    await connection.commit();
+
+    console.log(`Updated Rows: ${updateResult.affectedRows}`);
+    console.log(`Inserted Rows: ${insertResult.affectedRows}`);
+
+    res.status(201).json({
+      message: 'Pricelist successfully saved',
+      id: insertResult.insertId,
+      item_id,
+      supplier_id,
+      price,
+      previousPriceClosed: updateResult.affectedRows
+    });
+
+  } catch (err) {
+    if (connection) {
+      await connection.rollback();
+    }
+
+    console.error(err.message);
+
+    res.status(500).json({
+      error: 'Failed to insert pricelist'
+    });
+
+  } finally {
+    if (connection) {
+      await connection.end();
+    }
+  }
+});
+
 app.get('/groupitem', async (req, res) => {
   try {
     const connection = await createConnection();
