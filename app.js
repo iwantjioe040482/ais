@@ -931,15 +931,17 @@ app.get('/pricelist', async (req, res) => {
 
     const sql = `
       SELECT
-        price_id,
-        item_id,
-        supplier_id,
-        from_date,
-        to_date,
-        price
-      FROM mst_price
-      WHERE to_date IS NULL
-      ORDER BY item_id, supplier_id
+        mp.price_id,
+        mvp.part_name,
+        ms.supplier_name ,
+        mp.from_date,
+        mp.to_date,
+        mp.price
+      FROM mst_price mp 
+      LEFT JOIN mst_vehicle_part mvp on mvp.part_id =mp.item_id 
+      LEFT JOIN mst_supplier ms on ms.supplier_id =mp.supplier_id 
+      WHERE mp.to_date IS NULL
+      ORDER BY mp.item_id, mp.supplier_id
     `;
 
     const [rows] = await connection.query(sql);
