@@ -807,7 +807,7 @@ app.post('/parthome', async (req, res) => {
           FROM mst_group_item
           WHERE group_name = ?
           LIMIT 1`,
-        [group_name.trim()]
+        [part.group_name.trim()]
     );
 
     if (groupRows.length === 0) {
@@ -821,7 +821,7 @@ app.post('/parthome', async (req, res) => {
     // 2. Update mst_vehicle_part menggunakan group_id
 
     const sql = 'INSERT INTO mst_vehicle_part (part_name, part_number, type_id,group_id) VALUES (?, ?, "2",?)';
-    const values = [part.name, part.sn,part.groupId];
+    const values = [part.name, part.sn,groupId];
 
 
     const [result] = await connection.query(sql, values);
