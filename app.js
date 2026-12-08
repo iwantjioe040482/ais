@@ -931,7 +931,7 @@ app.get('/pricelist', async (req, res) => {
 
     const sql = `
       SELECT
-        id,
+        price_id,
         item_id,
         supplier_id,
         from_date,
