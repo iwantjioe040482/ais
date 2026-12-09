@@ -989,11 +989,11 @@ app.post('/pricelist', async (req, res) => {
         timeZone: 'Asia/Jakarta'
     })}] Part:`, part);
 
-    const { item_id, supplier_id, price } = part;
+    const { from_date,part_name,price,price_id, supplier_name, to_date } = part;
 
-    if (!item_id || !supplier_id || price == null) {
+    if (!part_name || !supplier_name || price == null) {
       return res.status(400).json({
-        error: 'item_id, supplier_id and price are required'
+        error: 'part_name, supplier_name and price are required'
       });
     }
 
@@ -1010,7 +1010,7 @@ app.post('/pricelist', async (req, res) => {
 
     const [updateResult] = await connection.query(
       updateSql,
-      [item_id, supplier_id]
+      [part_name, supplier_name]
     );
 
     // 2. Insert pricelist baru
@@ -1028,7 +1028,7 @@ app.post('/pricelist', async (req, res) => {
 
     const [insertResult] = await connection.query(
       insertSql,
-      [item_id, supplier_id, price]
+      [part_name, supplier_name, price]
     );
 
     await connection.commit();
@@ -1052,7 +1052,7 @@ app.post('/pricelist', async (req, res) => {
 
     console.error(err.message);
 
-    
+
     res.status(500).json({
       error: 'Failed to insert pricelist'
     });
