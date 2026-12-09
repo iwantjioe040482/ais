@@ -1039,8 +1039,8 @@ app.post('/pricelist', async (req, res) => {
     res.status(201).json({
       message: 'Pricelist successfully saved',
       id: insertResult.insertId,
-      item_id,
-      supplier_id,
+      part_name,
+      supplier_name,
       price,
       previousPriceClosed: updateResult.affectedRows
     });
