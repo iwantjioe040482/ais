@@ -941,7 +941,7 @@ app.get('/pricelist', async (req, res) => {
       LEFT JOIN mst_vehicle_part mvp on mvp.part_id =mp.item_id 
       LEFT JOIN mst_supplier ms on ms.supplier_id =mp.supplier_id 
       WHERE mp.to_date IS NULL
-      ORDER BY mp.item_id, mp.supplier_id
+      ORDER BY mvp.part_name, mp.price,ms.supplier_name
     `;
 
     const [rows] = await connection.query(sql);
