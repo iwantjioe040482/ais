@@ -969,19 +969,25 @@ app.get('/pricelist', async (req, res) => {
 
 app.post('/pricelist', async (req, res) => {
 
+  let connection = null;
+
   try {
-    const connection = await createConnection();
+    connection = await createConnection();
+
+    const part = typeof req.body === 'string'
+      ? JSON.parse(req.body)
+      : req.body;
 
     console.log(`[${new Date().toLocaleString('id-ID', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-    timeZone: 'Asia/Jakarta'
-})}] Part:`, part);
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Jakarta'
+    })}] Part:`, part);
 
     const { item_id, supplier_id, price } = part;
 
@@ -1046,6 +1052,7 @@ app.post('/pricelist', async (req, res) => {
 
     console.error(err.message);
 
+    
     res.status(500).json({
       error: 'Failed to insert pricelist'
     });
