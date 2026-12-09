@@ -1173,7 +1173,7 @@ app.get('/supplier', async (req, res) => {
     const connection = await createConnection();
 
     const [results] = await connection.query(
-      'SELECT supplier_id AS id, supplier_name AS name FROM  mst_supplier'
+      'SELECT supplier_id AS id, supplier_name AS name FROM  mst_supplier order by supplier_name'
     );
 
     console.log(JSON.stringify(results));
@@ -1277,7 +1277,7 @@ app.get('/part', async (req, res) => {
     const connection = await createConnection();
 
     const [results] = await connection.query(
-      'SELECT mvp.part_id AS id, mvp.part_name AS name, mvp.part_number AS sn,coalesce(mgi.group_name,"") as group_name FROM mst_vehicle_part mvp left join mst_group_item mgi on mgi.group_id=mvp.group_id  WHERE mvp.type_id = "1"'
+      'SELECT mvp.part_id AS id, mvp.part_name AS name, mvp.part_number AS sn,coalesce(mgi.group_name,"") as group_name FROM mst_vehicle_part mvp left join mst_group_item mgi on mgi.group_id=mvp.group_id  WHERE mvp.type_id = "1" order by mvp.part_name'
     );
 
     console.log(JSON.stringify(results));
@@ -1388,7 +1388,7 @@ app.get('/location', async (req, res) => {
   try {
     const connection = await createConnection();
 
-    const sql = 'SELECT location_id AS id, location_name AS name FROM mst_location';
+    const sql = 'SELECT location_id AS id, location_name AS name FROM mst_location order by location_name';
     const [results] = await connection.query(sql);
 
     console.log(JSON.stringify(results));
@@ -1503,7 +1503,7 @@ app.get('/sparepart', async (req, res) => {
         DATE_FORMAT(t.timestamp, "%Y-%m-%d %H:%i:%s") AS timestamp
       FROM ais.mst_vehicle_part p
       INNER JOIN ais.tr_part_history t ON t.part_id = p.part_id
-      INNER JOIN mst_location l ON l.location_id = t.location_id
+      INNER JOIN mst_location l ON l.location_id = t.location_id order by p.part_name
     `;
 
     const [results] = await connection.query(sql);
