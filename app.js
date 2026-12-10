@@ -1001,51 +1001,122 @@ app.post('/pricelist', async (req, res) => {
 
     await connection.beginTransaction();
 
-    // 1. Tutup pricelist sebelumnya yang masih aktif
+    // // 1. Tutup pricelist sebelumnya yang masih aktif
+    // const updateSql = `
+    //   UPDATE mst_price
+    //   SET to_date = NOW()
+    //   WHERE item_id = ?
+    //     AND supplier_id = ?
+    //     AND to_date IS NULL
+    // `;
+
+    // const [updateResult] = await connection.query(
+    //   updateSql,
+    //   [part_name, supplier_name]
+    // );
+
+    // // 2. Insert pricelist baru
+    // const insertSql = `
+    //   INSERT INTO mst_price
+    //   (
+    //     item_id,
+    //     supplier_id,
+    //     from_date,
+    //     to_date,
+    //     price
+    //   )
+    //   VALUES (?, ?, NOW(), NULL, ?)
+    // `;
+
+    // const [insertResult] = await connection.query(
+    //   insertSql,
+    //   [part_name, supplier_name, price]
+    // );
+
+    // await connection.commit();
+
+    // console.log(`Updated Rows: ${updateResult.affectedRows}`);
+    // console.log(`Inserted Rows: ${insertResult.affectedRows}`);
+
+    // res.status(201).json({
+    //   message: 'Pricelist successfully saved',
+    //   id: insertResult.insertId,
+    //   part_name,
+    //   supplier_name,
+    //   price,
+    //   previousPriceClosed: updateResult.affectedRows
+    // });
+
+    // 1. Cek apakah masih ada pricelist yang berlaku sampai masa depan
+    const checkSql = `
+        SELECT price_id, to_date
+        FROM mst_price
+        WHERE item_id = ?
+          AND supplier_id = ?
+          AND from_date <= NOW()
+          AND to_date > NOW()
+        LIMIT 1
+    `;
+
+    const [existingFuture] = await connection.query(
+        checkSql,
+        [part_name, supplier_name]
+    );
+
+    // Jika masih ada pricelist dengan tanggal akhir di masa depan,
+    // tidak perlu update dan tidak perlu insert
+    if (existingFuture.length > 0) {
+
+        await connection.rollback();
+
+        return res.status(200).json({
+            message: 'Pricelist masih berlaku sampai tanggal ' +
+                existingFuture[0].to_date,
+            inserted: false,
+            updated: false,
+            price_id: existingFuture[0].price_id
+        });
+    }
+
+
+    // 2. Tutup pricelist sebelumnya yang belum memiliki to_date
     const updateSql = `
-      UPDATE mst_price
-      SET to_date = NOW()
-      WHERE item_id = ?
-        AND supplier_id = ?
-        AND to_date IS NULL
+        UPDATE mst_price
+        SET to_date = NOW()
+        WHERE item_id = ?
+          AND supplier_id = ?
+          AND from_date <= NOW()
+          AND to_date IS NULL
     `;
 
     const [updateResult] = await connection.query(
-      updateSql,
-      [part_name, supplier_name]
+        updateSql,
+        [part_name, supplier_name]
     );
 
-    // 2. Insert pricelist baru
+
+    // 3. Insert pricelist baru
     const insertSql = `
-      INSERT INTO mst_price
-      (
-        item_id,
-        supplier_id,
-        from_date,
-        to_date,
-        price
-      )
-      VALUES (?, ?, NOW(), NULL, ?)
+        INSERT INTO mst_price
+        (
+            item_id,
+            supplier_id,
+            from_date,
+            to_date,
+            price
+        )
+        VALUES (?, ?, NOW(), ?, ?)
     `;
 
     const [insertResult] = await connection.query(
-      insertSql,
-      [part_name, supplier_name, price]
+        insertSql,
+        [
+            part_name,
+            supplier_name,
+            to_date || null,
+            price
+        ]
     );
-
-    await connection.commit();
-
-    console.log(`Updated Rows: ${updateResult.affectedRows}`);
-    console.log(`Inserted Rows: ${insertResult.affectedRows}`);
-
-    res.status(201).json({
-      message: 'Pricelist successfully saved',
-      id: insertResult.insertId,
-      part_name,
-      supplier_name,
-      price,
-      previousPriceClosed: updateResult.affectedRows
-    });
 
   } catch (err) {
     if (connection) {
