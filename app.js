@@ -926,8 +926,8 @@ app.put('/parthome/:id', async (req, res) => {
 
 app.get('/pricelist', async (req, res) => {
 
+  const connection = await createConnection();
   try {
-    const connection = await createConnection();
 
     const sql = `
       SELECT
