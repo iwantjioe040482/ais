@@ -940,7 +940,9 @@ app.get('/pricelist', async (req, res) => {
       FROM mst_price mp 
       LEFT JOIN mst_vehicle_part mvp on mvp.part_id =mp.item_id 
       LEFT JOIN mst_supplier ms on ms.supplier_id =mp.supplier_id 
-      WHERE mp.to_date IS NULL
+      WHERE 
+        mp.to_date IS NULL
+        OR mp.to_date >= now() 
       ORDER BY mvp.part_name, mp.price,ms.supplier_name
     `;
 
