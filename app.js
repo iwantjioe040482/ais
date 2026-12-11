@@ -1131,6 +1131,7 @@ app.post('/pricelist', async (req, res) => {
     });
 
   } finally {
+    await connection.commit();
     if (connection) {
       await connection.end();
     }
