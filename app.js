@@ -1973,8 +1973,8 @@ async function handleLedgerCallv3(req, res, procedureName, hasPriority) {
     const connection = await createConnection();
 
     const values = hasPriority
-      ? [stype,token,part.coa_id, part.description, part.total, part.priority_id]
-      : [stype,token,part.coa_id, part.description, part.total];
+      ? [stype,token,part.coa_id,part.date, part.description, part.total, part.priority_id]
+      : [stype,token,part.coa_id,part.date, part.description, part.total];
 
     const sql = `CALL ${procedureName} (${values.map(() => '?').join(', ')})`;
 
