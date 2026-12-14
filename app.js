@@ -1900,11 +1900,15 @@ app.get('/expensebycoa/:id', auth,async (req, res) => {
     const connection = await createConnection();
     const id = req.params.id;
 
+    // Optional date parameters
+    const fromdate = req.query.fromdate || null;
+    const todate = req.query.todate || null;
+
     //const sql = 'SELECT * FROM vw_DailyExpenses';
-    const sql = 'CALL sp_TransactiongetExpenseByCOA(?,?)';
+    const sql = 'CALL sp_TransactiongetExpenseByCOA(?,?,?,?)';
     
 
-    const [results] = await connection.query(sql,[token,id]);
+    const [results] = await connection.query(sql,[token,id,fromdate,todate]);
 
     console.log(JSON.stringify(results));
 
