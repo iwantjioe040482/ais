@@ -2318,14 +2318,27 @@ function transformToPivot(rows) {
 app.get('/dailyexpense', auth ,async (req, res) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1]; // ambil token dari header
+  const { from_date, to_date } = req.query;
+
+
+  if (!from_date || !to_date) {
+      return res.status(400).json({
+          success: false,
+          message: "from_date dan to_date wajib diisi"
+      });
+  }
+
+  console.log("From Date:", from_date);
+  console.log("To Date:", to_date);
+  
   try {
     const connection = await createConnection();
     // const [rows] = await connection.execute(`
     //   SELECT * FROM vw_MonthlyExpenses
     // `);
     const [rows] = await connection.execute(`
-      CALL sp_DailyExpenses (?)
-    `,[token]);
+      CALL sp_DailyExpenses (?,?,?)
+    `,[token,from_date,to_date]);
     
     
     await connection.end();
