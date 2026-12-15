@@ -2340,7 +2340,8 @@ app.get('/dailyexpense', auth ,async (req, res) => {
       CALL sp_DailyExpenses (?,?,?)
     `,[token,from_date,to_date]);
     
-    
+    console.log(JSON.stringify(rows[0]));
+
     await connection.end();
 
     res.json(rows[0]);
