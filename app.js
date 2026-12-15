@@ -1764,29 +1764,29 @@ app.get('/tax',auth, async (req, res) => {
   }
 });
 
-app.get('/dailyexpense',auth , async (req, res) => {
+// app.get('/dailyexpense',auth , async (req, res) => {
   
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1]; // ambil token dari header
+//   const authHeader = req.headers['authorization'];
+//   const token = authHeader && authHeader.split(' ')[1]; // ambil token dari header
 
-  try {
-    const connection = await createConnection();
+//   try {
+//     const connection = await createConnection();
 
-    // const sql = 'SELECT * FROM vw_DailyExpenses1';
-    const sql = 'CALL sp_TransactiongetDailyExpense(?)';
+//     // const sql = 'SELECT * FROM vw_DailyExpenses1';
+//     const sql = 'CALL sp_TransactiongetDailyExpense(?)';
 
-    const [results] = await connection.query(sql,[token]);
+//     const [results] = await connection.query(sql,[token]);
 
-    console.log(JSON.stringify(results));
+//     console.log(JSON.stringify(results));
 
-    await connection.end();
+//     await connection.end();
 
-    res.json(results[0]);
-  } catch (err) {
-    console.error('Database error:', err.message);
-    res.status(500).json({ error: 'Failed to retrieve expense data' });
-  }
-});
+//     res.json(results[0]);
+//   } catch (err) {
+//     console.error('Database error:', err.message);
+//     res.status(500).json({ error: 'Failed to retrieve expense data' });
+//   }
+// });
 
 
 app.post('/submitaccess', auth,async (req, res) => {
