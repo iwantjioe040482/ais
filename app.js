@@ -2218,7 +2218,7 @@ app.post('/transfer', auth,async (req, res) => {
     const token = authHeader && authHeader.split(' ')[1]; // ambil token dari header
 
     try {
-    const { from, to,  amount } = req.body;
+    const { from, to,  amount,tgl } = req.body;
 
     if (!from || !to || typeof amount !== 'number') {
       return res.status(400).json({ error: 'Invalid input data' });
@@ -2261,8 +2261,8 @@ app.post('/transfer', auth,async (req, res) => {
     // }
 
     const description = `Transfer from ${from} to ${to}`;
-    const values = [from,to,token,description, amount];
-    const sql = `CALL ${procedureName}(?,?,?,?, ?)`;
+    const values = [from,to,token,description, amount,tgl];
+    const sql = `CALL ${procedureName}(?,?,?,?, ?,?)`;
 
     const connection = await createConnection();
     
