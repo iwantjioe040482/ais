@@ -625,6 +625,50 @@ async function getYearlyTrend(token) {
     }
   }
 
+  // Ambil tarif sesuai periode tagihan
+async function getTariff(type, period, transaction) {
+    const rows = await sequelize.query(`
+        SELECT tariff
+        FROM bill_tariff
+        WHERE type = :type
+          AND effective_from <= :periodDate
+          AND (
+              effective_to IS NULL
+              OR effective_to >= :periodDate
+          )
+        ORDER BY effective_from DESC
+        LIMIT 1
+    `, {
+        replacements: {
+            type,
+            periodDate: `${period}-01`
+        },
+        type: QueryTypes.SELECT,
+        transaction
+    });
+
+    if (!rows.length) {
+        throw new Error(
+            `Tarif untuk type ${type}, periode ${period} belum tersedia`
+        );
+    }
+
+    return Number(rows[0].tariff);
+}
+
+// Hitung total tagihan
+async function calculateBill(start, end, tariff, disc, denda) {
+    const usage = end - start;
+    const subtotal = usage * tariff;
+
+    return {
+        usage,
+        subtotal,
+        total: Math.max(0, subtotal - disc + denda)
+    };
+}
+
+
 // API login
 app.post('/login', async (req, res) => {
   const { username, password } = req.body;
@@ -2342,6 +2386,86 @@ app.get("/bill", async (req, res) => {
         });
     } catch (err) {
         res.status(500).json({
+            success: false,
+            message: err.message
+        });
+    }
+});
+
+// POST tambah tagihan
+router.post("/bill", async (req, res) => {
+    const {
+        period, type, start, end,
+        disc = 0, denda = 0
+    } = req.body;
+
+    if (
+        !/^\d{4}-(0[1-9]|1[0-2])$/.test(period || "") ||
+        ![1, 2].includes(Number(type)) ||
+        !Number.isFinite(Number(start)) ||
+        !Number.isFinite(Number(end)) ||
+        Number(start) < 0 ||
+        Number(end) < Number(start) ||
+        !Number.isFinite(Number(disc)) ||
+        !Number.isFinite(Number(denda)) ||
+        Number(disc) < 0 ||
+        Number(denda) < 0
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Data tagihan tidak valid"
+        });
+    }
+
+    try {
+        const result = await sequelize.transaction(async (transaction) => {
+            const tariff = await getTariff(
+                Number(type), period, transaction
+            );
+
+            const calc = calculateBill(
+                Number(start),
+                Number(end),
+                tariff,
+                Number(disc),
+                Number(denda)
+            );
+
+            const inserted = await sequelize.query(`
+                INSERT INTO bill
+                    (period, type, total, start, end, disc, denda)
+                VALUES
+                    (:period, :type, :total, :start, :end, :disc, :denda)
+            `, {
+                replacements: {
+                    period,
+                    type,
+                    total: calc.total.toFixed(2),
+                    start,
+                    end,
+                    disc,
+                    denda
+                },
+                transaction
+            });
+
+            return {
+                ...calc,
+                tariff,
+                totalBill: calc.total,
+                period,
+                type,
+                id: inserted[0]
+            };
+        });
+
+        res.status(201).json({
+            success: true,
+            message: "Tagihan berhasil disimpan",
+            data: result
+        });
+    } catch (err) {
+        res.status(400).json({
             success: false,
             message: err.message
         });
