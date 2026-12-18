@@ -2393,7 +2393,7 @@ app.get("/bill", async (req, res) => {
 });
 
 // POST tambah tagihan
-router.post("/bill", async (req, res) => {
+app.post("/bill", async (req, res) => {
     const {
         period, type, start, end,
         disc = 0, denda = 0
