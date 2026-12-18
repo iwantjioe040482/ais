@@ -2369,7 +2369,8 @@ app.get("/bill", async (req, res) => {
                 0 as tariff
             FROM bill b 
             WHERE (:period IS NULL OR b.period = :period)
-              AND (:type IS NULL OR b.type = :type)
+              AND (:type IS NULL OR b.type = :type) 
+              AND b.period LIKE CONCAT(YEAR(CURDATE()), '%') 
             ORDER BY b.period DESC, b.type ASC
         `, {
             replacements: {
