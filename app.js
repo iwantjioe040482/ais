@@ -2315,6 +2315,39 @@ function transformToPivot(rows) {
   );
 };
 
+// GET daftar tagihan
+app.get("/bill", async (req, res) => {
+    try {
+        const rows = await sequelize.query(`
+            SELECT
+                b.*,
+                (b.end - b.start) AS usage_value,
+                0 as tariff
+            FROM bill b 
+            WHERE (:period IS NULL OR b.period = :period)
+              AND (:type IS NULL OR b.type = :type)
+            ORDER BY b.period DESC, b.type ASC
+        `, {
+            replacements: {
+                period: req.query.period || null,
+                type: req.query.type || null
+            },
+            type: QueryTypes.SELECT
+        });
+
+        res.json({
+            success: true,
+            total: rows.length,
+            data: rows
+        });
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: err.message
+        });
+    }
+});
+
 app.get('/dailyexpense', auth ,async (req, res) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1]; // ambil token dari header
